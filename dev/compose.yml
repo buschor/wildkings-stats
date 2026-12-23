@@ -1,0 +1,22 @@
+# Lokale Testumgebung, nicht auf den Server hochladen.
+name: wildkings
+services:
+  web:
+    build: .
+    ports: ["127.0.0.1:8080:80"]
+    volumes:
+      - ..:/var/www/html:ro
+      - ./config.inc.php:/var/www/html/inc/config.inc.php:ro # überdeckt die eigene Datei nur im Container
+    depends_on:
+      db: { condition: service_healthy }
+  db:
+    image: mysql:8.0
+    environment: { MYSQL_ROOT_PASSWORD: root, MYSQL_DATABASE: wk_stats, MYSQL_USER: wk, MYSQL_PASSWORD: wk }
+    volumes:
+      #- ./beispieldaten.sql:/docker-entrypoint-initdb.d/1.sql:ro
+      - ./wk_stats_20261223.sql:/docker-entrypoint-initdb.d/1.sql:ro
+      - ../sql/migration.sql:/docker-entrypoint-initdb.d/2.sql:ro
+    healthcheck:
+      test: mysql -h127.0.0.1 -uwk -pwk wk_stats -e "SELECT 1 FROM login_attempts LIMIT 1"
+      interval: 2s
+      retries: 60

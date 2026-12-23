@@ -1,1 +1,6 @@
 inc/config.inc.php
+
+# Datenbank-Exporte enthalten Passwörter und Personendaten
+*.sql
+!sql/migration.sql
+!dev/beispieldaten.sql
